@@ -1,4 +1,4 @@
-{% set version = "1.9.1" %}
+{% set version = "1.9.2" %}
 {% set python_max = "3.15" %}
 
 package:
@@ -7,7 +7,7 @@ package:
 
 source:
   url: https://github.com/computational-cell-analytics/micro-sam/archive/v{{ version }}.tar.gz
-  sha256: 393f7520ee319a1c9232a4fc26955a1c0c0902a7895b371cdd6740e3c41068aa
+  sha256: 925e80d95b054afa9b7ecb1ed6aa5bf28f14ed665bb84469eb7843dba00fdaa5
 
 build:
   entry_points:
