@@ -1,5 +1,5 @@
-{% set version = "2.0.2" %}
-{% set python_min = "3.11" %}
+{% set version = "2.1.0" %}
+{% set python_min = "3.12" %}
 {% set python_max = "3.15" %}
 
 package:
@@ -8,7 +8,7 @@ package:
 
 source:
   url: https://github.com/computational-cell-analytics/micro-sam/archive/v{{ version }}.tar.gz
-  sha256: 4c7f8e45941775d3e2d92e241db7a09cb1926ef440014d7c42e61dc4ffdb78d5
+  sha256: 6b0dc30e9aaa681dc63631d11343847fb01d88f0146dcae4e2deeb550cfc1083
 
 build:
   entry_points:
@@ -24,9 +24,11 @@ requirements:
     - setuptools >=42
   run:
     - python >={{ python_min }},<{{ python_max }}
-    - bioimage-cpp >=0.7
-    - bioimage-py >=0.2.2
-    - bioimageio.core >=0.11
+    - bioimage-cpp >=0.10.1
+    - bioimage-py >=0.4.0
+    # bioimageio.core 0.12 cannot test or run models with omitted optional inputs or data-dependent output sizes.
+    - bioimageio.core >=0.11,<0.12
+    - clearscale >=0.9,<0.10
     - click
     - h5py
     - huggingface_hub
@@ -42,11 +44,13 @@ requirements:
     - numpy
     - pandas
     - pooch
+    - psutil
     - pydantic <2.14
     - pyqt6
     - python-elf >=0.9
     - python-xxhash
     - pytorch >=2.5
+    - rich
     # sam-2 provides the 'sam2' module (Segment Anything 2).
     - sam-2 >=1.0.0.20241215
     - scikit-image
@@ -54,15 +58,17 @@ requirements:
     - segment-anything >=1.0.1
     - superqt
     - tensordict
+    # The lazy loading of whole slide images needs the zarr 3 store of tifffile, which needs zarr >= 3.2.
+    - tifffile >=2026.5.2
     - timm
-    - torch_em >=0.10.8
+    - torch_em >=0.11.2
     - torchvision
     - tqdm
     - trackastra >=0.5.3
     - transformers >=4.56
     - xarray
     - z5py >=3
-    - zarr >=3
+    - zarr >=3.2
 
 test:
   requires:
@@ -84,8 +90,8 @@ test:
   commands:
     - micro_sam --help
     - micro_sam --version
-    # Run a v2 subset that loads only the hvit_t weights. The deselected CLI test needs hvit_t_cells.
-    - pytest -m "not v1 and not gui and not slow" --deselect test/test_cli.py::TestCLI::test_automatic_segmentation test/test_cli.py test/test_util.py test/test_models/test_peft_sam2.py test/test_models/test_unisam2.py test/test_v2_*.py
+    # Run a v2 subset that loads only the hvit_t weights.
+    - pytest -m "not v1 and not gui and not slow" test/test_cli.py test/test_util.py test/test_models/test_peft_sam2.py test/test_models/test_hiera_u_sam2.py test/test_v2_*.py
 
 about:
   license: MIT
